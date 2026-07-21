@@ -13,6 +13,9 @@ export default defineConfig({
   server: {
     // Vite's default (5173) avoids clashing with the backend API on :3000.
     port: 5173,
+    // Bind to the LAN, not just localhost, so the dev server is reachable
+    // from a phone on the same wifi network.
+    host: true,
   },
   test: {
     globals: true,
