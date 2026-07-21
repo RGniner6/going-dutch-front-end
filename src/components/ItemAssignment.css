@@ -37,127 +37,70 @@
   font-size: 0.9rem;
 }
 
-.add-button {
+.assigned-count-badge {
   background: #667eea;
   color: white;
-  border: none;
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  font-size: 1.2rem;
-  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  font-size: 0.85rem;
+  font-weight: bold;
   box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
 }
 
-.add-button:hover {
-  background: #5a6fd8;
-  transform: scale(1.05);
+.select-label {
+  display: block;
+  font-size: 0.85rem;
+  color: #555;
+  margin-bottom: 6px;
 }
 
-.plus-icon {
-  font-weight: bold;
+.select-hint {
+  font-weight: normal;
+  color: #999;
+  font-size: 0.75rem;
 }
 
-.assigned-count {
-  font-weight: bold;
-  font-size: 1rem;
-}
-
-.assigned-people {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 15px;
-}
-
-.assigned-person {
-  background: #667eea;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-}
-
-.remove-person {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.1rem;
-  cursor: pointer;
-  padding: 0;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  transition: background 0.3s ease;
-}
-
-.remove-person:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.people-selection {
-  background: white;
-  border-radius: 10px;
-  padding: 15px;
-  border: 1px solid #ddd;
-  margin-top: 10px;
-}
-
-.people-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 15px;
-}
-
-.person-option {
-  background: #f8f9fa;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-align: left;
-}
-
-.person-option:hover {
-  background: #667eea;
-  color: white;
-  border-color: #667eea;
-}
-
-.no-people {
-  text-align: center;
-  color: #666;
-  font-style: italic;
-  margin: 20px 0;
-}
-
-.close-selection {
+/* Native <select multiple> — kept native (no `appearance` override) so
+   mobile OS picker behavior is preserved; only the box chrome is themed. */
+.people-multiselect {
   width: 100%;
-  background: #28a745;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 12px;
+  font-family: inherit;
   font-size: 1rem;
+  color: #333;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 4px;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.close-selection:hover {
-  background: #218838;
+.people-multiselect:hover {
+  border-color: #c3cbf7;
+}
+
+.people-multiselect:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.people-multiselect option {
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+/* Chromium honors a gradient background on selected <option>s (a plain
+   background-color is ignored there); Safari/macOS ignores this and shows
+   its own native highlight instead — expected, not a bug. */
+.people-multiselect option:checked {
+  background: linear-gradient(0deg, #667eea, #667eea);
+  color: white;
 }
 
 /* Mobile optimizations */
@@ -171,13 +114,8 @@
     align-items: flex-start;
     gap: 10px;
   }
-  
-  .add-button {
+
+  .assigned-count-badge {
     align-self: flex-end;
-  }
-  
-  .people-list {
-    max-height: 200px;
-    overflow-y: auto;
   }
 }

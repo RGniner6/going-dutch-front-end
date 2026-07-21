@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useId } from 'react'
 import { Person } from '../types/receipt'
 import './ItemAssignment.css'
 
@@ -19,18 +19,16 @@ const ItemAssignment: React.FC<ItemAssignmentProps> = ({
   assignedTo,
   onAssignmentChange,
 }) => {
-  const [showPeopleList, setShowPeopleList] = useState(false)
+  const selectId = useId()
 
-  const togglePerson = (personId: string) => {
-    const newAssignedTo = assignedTo.includes(personId)
-      ? assignedTo.filter(id => id !== personId)
-      : [...assignedTo, personId]
-    
-    onAssignmentChange(newAssignedTo)
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selected = Array.from(e.target.selectedOptions).map(
+      (option) => option.value,
+    )
+    onAssignmentChange(selected)
   }
 
-  const assignedPeople = people.filter(person => assignedTo.includes(person.id))
-  const unassignedPeople = people.filter(person => !assignedTo.includes(person.id))
+  const visibleRows = Math.max(1, Math.min(people.length, 6))
 
   return (
     <div className="item-assignment">
@@ -41,59 +39,34 @@ const ItemAssignment: React.FC<ItemAssignmentProps> = ({
             {currencySymbol}{itemPrice.toFixed(2)}
           </p>
         </div>
-        
-        <button
-          className="add-button"
-          onClick={() => setShowPeopleList(!showPeopleList)}
-        >
-          {assignedTo.length > 0 ? (
-            <span className="assigned-count">{assignedTo.length}</span>
-          ) : (
-            <span className="plus-icon">+</span>
-          )}
-        </button>
+
+        {assignedTo.length > 0 && (
+          <span className="assigned-count-badge">{assignedTo.length}</span>
+        )}
       </div>
 
-      {assignedPeople.length > 0 && (
-        <div className="assigned-people">
-          {assignedPeople.map(person => (
-            <div key={person.id} className="assigned-person">
-              <span>{person.name}</span>
-              <button
-                className="remove-person"
-                onClick={() => togglePerson(person.id)}
-              >
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+      <label className="select-label" htmlFor={selectId}>
+        Assign to
+        <span className="select-hint">
+          {' '}
+          (Ctrl/Cmd-click to select more than one on desktop)
+        </span>
+      </label>
 
-      {showPeopleList && (
-        <div className="people-selection">
-          <div className="people-list">
-            {unassignedPeople.map(person => (
-              <button
-                key={person.id}
-                className="person-option"
-                onClick={() => togglePerson(person.id)}
-              >
-                {person.name}
-              </button>
-            ))}
-            {unassignedPeople.length === 0 && (
-              <p className="no-people">All people assigned</p>
-            )}
-          </div>
-          <button
-            className="close-selection"
-            onClick={() => setShowPeopleList(false)}
-          >
-            Done
-          </button>
-        </div>
-      )}
+      <select
+        id={selectId}
+        className="people-multiselect"
+        multiple
+        size={visibleRows}
+        value={assignedTo}
+        onChange={handleChange}
+      >
+        {people.map((person) => (
+          <option key={person.id} value={person.id}>
+            {person.name}
+          </option>
+        ))}
+      </select>
     </div>
   )
 }
