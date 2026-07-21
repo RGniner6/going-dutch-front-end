@@ -1,7 +1,7 @@
 # Going Dutch Frontend
 
-A mobile-first React TypeScript app for splitting restaurant bills by uploading
-receipt photos.
+A mobile-first React TypeScript app (built with [Vite](https://vite.dev)) for
+splitting restaurant bills by uploading receipt photos.
 
 ## Features
 
@@ -17,20 +17,31 @@ receipt photos.
    npm install
    ```
 
-2. **Set up environment variables:** Create a `.env` file in the root directory:
+2. **Set up environment variables:** Create a `.env` file in the root directory.
+   Vite only exposes variables prefixed with `VITE_` to the client code:
 
    ```
-   REACT_APP_API_URL=http://localhost:3000
+   VITE_API_URL=http://localhost:3000
    ```
 
 3. **Start the development server:**
 
    ```bash
-   npm start
+   npm run dev
    ```
+
+   The dev server runs on `http://localhost:5173` (Vite's default), which keeps
+   it clear of the backend on `:3000`.
 
 4. **Make sure the backend is running:** The app expects the going-dutch backend
    API to be running on `http://localhost:3000`
+
+### Available scripts
+
+- `npm run dev` — start the Vite dev server
+- `npm run build` — type-check (`tsc`) and produce a production build in `build/`
+- `npm run preview` — serve the production build locally
+- `npm test` — run the Vitest test suite once
 
 ## Usage
 
