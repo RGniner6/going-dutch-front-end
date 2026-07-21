@@ -1,4 +1,5 @@
-import React, { useId, useState } from 'react'
+import React, { useId } from 'react'
+import Select, { MultiValue, OptionProps, components } from 'react-select'
 import { Person } from '../types/receipt'
 import './ItemAssignment.css'
 
@@ -11,6 +12,22 @@ interface ItemAssignmentProps {
   onAssignmentChange: (assignedTo: string[]) => void
 }
 
+interface PersonOption {
+  value: string
+  label: string
+}
+
+const Option = (props: OptionProps<PersonOption, true>) => (
+  <components.Option {...props}>
+    <span className="rs-option-row">
+      <span className="rs-option-box" aria-hidden="true">
+        {props.isSelected ? '×' : ''}
+      </span>
+      <span>{props.label}</span>
+    </span>
+  </components.Option>
+)
+
 const ItemAssignment: React.FC<ItemAssignmentProps> = ({
   itemName,
   itemPrice,
@@ -20,119 +37,47 @@ const ItemAssignment: React.FC<ItemAssignmentProps> = ({
   onAssignmentChange,
 }) => {
   const selectId = useId()
-  const [showPeopleList, setShowPeopleList] = useState(false)
 
-  // Desktop: chip UI, one person toggled at a time
-  const togglePerson = (personId: string) => {
-    const newAssignedTo = assignedTo.includes(personId)
-      ? assignedTo.filter((id) => id !== personId)
-      : [...assignedTo, personId]
+  const options: PersonOption[] = people.map((person) => ({
+    value: person.id,
+    label: person.name,
+  }))
 
-    onAssignmentChange(newAssignedTo)
+  const value = options.filter((option) => assignedTo.includes(option.value))
+
+  const handleChange = (selected: MultiValue<PersonOption>) => {
+    onAssignmentChange(selected.map((option) => option.value))
   }
-
-  // Mobile: native <select multiple> hands back the whole current selection
-  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selected = Array.from(e.target.selectedOptions).map(
-      (option) => option.value,
-    )
-    onAssignmentChange(selected)
-  }
-
-  const assignedPeople = people.filter(person => assignedTo.includes(person.id))
-  const unassignedPeople = people.filter(person => !assignedTo.includes(person.id))
-  const visibleRows = Math.max(1, Math.min(people.length, 6))
 
   return (
     <div className="item-assignment">
-      <div className="item-header">
-        <div className="item-info">
-          <h4>{itemName}</h4>
-          <p className="item-price">
-            {currencySymbol}{itemPrice.toFixed(2)}
-          </p>
-        </div>
-
-        {/* Mobile-only: quick-glance count badge above the native select */}
-        {assignedTo.length > 0 && (
-          <span className="assigned-count-badge">{assignedTo.length}</span>
-        )}
-
-        {/* Desktop-only: opens/closes the chip picker below */}
-        <button
-          className="add-button"
-          onClick={() => setShowPeopleList(!showPeopleList)}
-        >
-          {assignedTo.length > 0 ? (
-            <span className="assigned-count">{assignedTo.length}</span>
-          ) : (
-            <span className="plus-icon">+</span>
-          )}
-        </button>
+      <div className="ledger-row item-row">
+        <span className="ledger-row__label">{itemName}</span>
+        <span className="ledger-row__leader" aria-hidden="true" />
+        <span className="ledger-row__value">
+          {currencySymbol}
+          {itemPrice.toFixed(2)}
+        </span>
       </div>
 
-      {/* Desktop-only: assigned chips + expandable picker */}
-      {assignedPeople.length > 0 && (
-        <div className="assigned-people">
-          {assignedPeople.map(person => (
-            <div key={person.id} className="assigned-person">
-              <span>{person.name}</span>
-              <button
-                className="remove-person"
-                onClick={() => togglePerson(person.id)}
-              >
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {showPeopleList && (
-        <div className="people-selection">
-          <div className="people-list">
-            {unassignedPeople.map(person => (
-              <button
-                key={person.id}
-                className="person-option"
-                onClick={() => togglePerson(person.id)}
-              >
-                {person.name}
-              </button>
-            ))}
-            {unassignedPeople.length === 0 && (
-              <p className="no-people">All people assigned</p>
-            )}
-          </div>
-          <button
-            className="close-selection"
-            onClick={() => setShowPeopleList(false)}
-          >
-            Done
-          </button>
-        </div>
-      )}
-
-      {/* Mobile-only: native multiselect, gets the OS picker */}
-      <div className="people-select-wrapper">
-        <label className="select-label" htmlFor={selectId}>
-          Assign to
-        </label>
-        <select
-          id={selectId}
-          className="people-multiselect"
-          multiple
-          size={visibleRows}
-          value={assignedTo}
-          onChange={handleSelectChange}
-        >
-          {people.map((person) => (
-            <option key={person.id} value={person.id}>
-              {person.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <label className="select-label" htmlFor={selectId}>
+        Assigned to
+      </label>
+      <Select<PersonOption, true>
+        inputId={selectId}
+        classNamePrefix="rs"
+        unstyled
+        isMulti
+        isClearable={false}
+        closeMenuOnSelect={false}
+        hideSelectedOptions={false}
+        placeholder="Add people…"
+        noOptionsMessage={() => 'No one to add'}
+        options={options}
+        value={value}
+        onChange={handleChange}
+        components={{ Option, IndicatorSeparator: () => null }}
+      />
     </div>
   )
 }

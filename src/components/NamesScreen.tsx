@@ -54,90 +54,97 @@ const NamesScreen: React.FC<NamesScreenProps> = ({
   const currencySymbol = receiptData?.currencySymbol || '$';
 
   return (
-    <div className="names-screen">
-      <div className="container">
-        <div className="header">
-          <button onClick={onBack} className="back-button">
+    <div className="screen">
+      <div className="receipt">
+        <div className="header-row">
+          <button onClick={onBack} className="back-link">
             ← Back
           </button>
-          <h1>Who's Splitting?</h1>
         </div>
+        <h1 className="masthead masthead--small">Who&rsquo;s splitting?</h1>
 
         {receiptData && (
-          <div className="receipt-summary">
-            <h3>Receipt Total: {currencySymbol}{totalAmount.toFixed(2)}</h3>
-            <p>{receiptData.items.length} items found</p>
-          </div>
+          <>
+            <p className="eyebrow">
+              <span>Receipt total</span>
+              <span>{receiptData.items.length} items</span>
+            </p>
+            <div className="ledger-row">
+              <span className="ledger-row__label">Total due</span>
+              <span className="ledger-row__leader" aria-hidden="true" />
+              <span className="ledger-row__value">
+                {currencySymbol}
+                {totalAmount.toFixed(2)}
+              </span>
+            </div>
+          </>
         )}
 
-        <div className="names-section">
-          <form onSubmit={handleNameSubmit} className="name-form">
-            <input
-              type="text"
-              value={currentName}
-              onChange={(e) => setCurrentName(e.target.value)}
-              placeholder="Enter a name"
-              className="name-input"
-            />
-            <button 
-              type="submit" 
-              className="add-button"
-              disabled={!currentName.trim()}
-            >
-              Add
-            </button>
-          </form>
+        <hr className="rule" />
 
-          {names.length > 0 && (
-            <div className="names-list">
-              <h3>People ({names.length})</h3>
-              <div className="names-grid">
-                {names.map((name, index) => (
-                  <div key={index} className="name-tag">
-                    <span>{name}</span>
-                    <button 
-                      onClick={() => handleRemoveName(index)}
-                      className="remove-button"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <p className="eyebrow">
+          <span>Add each person</span>
+        </p>
 
-        <div className="loading-status">
+        <form onSubmit={handleNameSubmit} className="name-form">
+          <input
+            type="text"
+            value={currentName}
+            onChange={(e) => setCurrentName(e.target.value)}
+            placeholder="Enter a name"
+            className="text-input"
+          />
+          <button
+            type="submit"
+            className="stamp-button"
+            disabled={!currentName.trim()}
+          >
+            Add
+          </button>
+        </form>
+
+        {names.length > 0 && (
+          <ul className="names-list">
+            {names.map((name, index) => (
+              <li key={index} className="names-list__row">
+                <span>{name}</span>
+                <button
+                  onClick={() => handleRemoveName(index)}
+                  className="remove-name"
+                  aria-label={`Remove ${name}`}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <hr className="rule" />
+
+        <div className="status-row">
           {isLoading && !isApiReady ? (
-            <div className="api-loading">
-              <div className="spinner"></div>
-              <p>Still processing receipt...</p>
-            </div>
+            <>
+              <span className="status-row__spinner" aria-hidden="true" />
+              <span className="status-row__text">Still processing receipt…</span>
+            </>
           ) : (
-            <div className="ready-status">
-              <p>✅ Receipt processed successfully!</p>
-            </div>
+            <span className="status-row__text status-row__text--ready">
+              Receipt processed
+            </span>
           )}
         </div>
 
         <button
           onClick={handleGoDutch}
-          className="go-dutch-button"
+          className="stamp-button stamp-button--primary go-dutch-button"
           disabled={names.length === 0 || !isApiReady}
         >
-          {isLoading && !isApiReady ? (
-            <>
-              <div className="button-spinner"></div>
-              Processing...
-            </>
-          ) : (
-            'Go Dutch!'
-          )}
+          {isLoading && !isApiReady ? 'Processing…' : 'Go Dutch'}
         </button>
 
         {names.length === 0 && (
-          <p className="hint">Add at least one person to continue</p>
+          <p className="hint-text">Add at least one person to continue</p>
         )}
       </div>
     </div>

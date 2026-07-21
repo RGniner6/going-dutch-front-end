@@ -12,6 +12,21 @@ interface UploadScreenProps {
   error: string | null;
 }
 
+const CameraIcon = () => (
+  <svg
+    width="30"
+    height="30"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    aria-hidden="true"
+  >
+    <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+    <circle cx="12" cy="13.5" r="3.5" />
+  </svg>
+);
+
 const UploadScreen: React.FC<UploadScreenProps> = ({
   onReceiptProcessed,
   onError,
@@ -38,10 +53,10 @@ const UploadScreen: React.FC<UploadScreenProps> = ({
 
     // Immediately navigate to names screen and start loading
     onUploadStarted();
-    
+
     try {
       const response = await receiptApi.processReceipt(selectedFile);
-      
+
       if (response.success && response.data) {
         if (response.data.errorText) {
           // API processed but couldn't read the receipt
@@ -68,16 +83,19 @@ const UploadScreen: React.FC<UploadScreenProps> = ({
   };
 
   return (
-    <div className="upload-screen">
-      <div className="container">
-        <h1>Going Dutch</h1>
-        <p className="subtitle">Upload a receipt to split the bill</p>
+    <div className="screen">
+      <div className="receipt">
+        <h1 className="masthead">Going Dutch</h1>
+        <p className="subtitle">Upload a receipt to start splitting the bill</p>
 
         {error && (
-          <div className="error-message">
-            <p>Error: {error}</p>
-            <button onClick={handleRetry} className="retry-button">
-              Try Different Photo
+          <div className="error-block">
+            <p className="eyebrow">
+              <span className="flag-text">Error</span>
+            </p>
+            <p className="error-message">{error}</p>
+            <button onClick={handleRetry} className="stamp-button stamp-button--flag">
+              Try a different photo
             </button>
           </div>
         )}
@@ -93,26 +111,31 @@ const UploadScreen: React.FC<UploadScreenProps> = ({
               id="file-input"
             />
             <label htmlFor="file-input" className="upload-label">
-              <div className="upload-icon">📷</div>
-              <p>Tap to select receipt photo</p>
-              <p className="upload-hint">Supports JPEG, PNG, WebP, GIF, BMP, TIFF</p>
+              <span className="upload-icon">
+                <CameraIcon />
+              </span>
+              <p className="upload-cta">Tap to select a receipt photo</p>
+              <p className="upload-hint">JPEG, PNG, WebP, GIF, BMP, or TIFF</p>
             </label>
           </div>
         ) : (
           <div className="preview-area">
+            <p className="eyebrow">
+              <span>Attached</span>
+            </p>
             <div className="image-preview">
               <img src={previewUrl!} alt="Receipt preview" />
             </div>
             <div className="preview-actions">
-              <button onClick={handleRetry} className="change-button">
-                Change Photo
+              <button onClick={handleRetry} className="stamp-button">
+                Change photo
               </button>
-              <button 
-                onClick={handleUpload} 
-                className="upload-button"
+              <button
+                onClick={handleUpload}
+                className="stamp-button stamp-button--primary"
                 disabled={isLoading}
               >
-                {isLoading ? 'Processing...' : 'Process Receipt'}
+                {isLoading ? 'Processing…' : 'Process receipt'}
               </button>
             </div>
           </div>
@@ -120,8 +143,8 @@ const UploadScreen: React.FC<UploadScreenProps> = ({
 
         {isLoading && (
           <div className="loading-indicator">
-            <div className="spinner"></div>
-            <p>Processing receipt... This may take a moment.</p>
+            <div className="spinner" aria-hidden="true"></div>
+            <p>Processing receipt… this may take a moment.</p>
           </div>
         )}
       </div>

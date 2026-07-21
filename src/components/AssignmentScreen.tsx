@@ -123,28 +123,32 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
   const currencySymbol = receiptData.currencySymbol || "$"
 
   return (
-    <div className="assignment-screen">
-      <div className="container">
-        <div className="header">
-          <button onClick={onBack} className="back-button">
+    <div className="screen">
+      <div className="receipt">
+        <div className="header-row">
+          <button onClick={onBack} className="back-link">
             ← Back
           </button>
-          <h1>Assign Items</h1>
+        </div>
+        <h1 className="masthead masthead--small">Assign items</h1>
+
+        <p className="eyebrow">
+          <span>
+            {receiptData.items.length} items · {people.length} people
+          </span>
+        </p>
+        <div className="ledger-row">
+          <span className="ledger-row__label">Total due</span>
+          <span className="ledger-row__leader" aria-hidden="true" />
+          <span className="ledger-row__value">
+            {currencySymbol}
+            {receiptData.totalPrice.toFixed(2)}
+          </span>
         </div>
 
-        <div className="receipt-summary">
-          <h3>
-            Total: {currencySymbol}
-            {receiptData.totalPrice.toFixed(2)}
-          </h3>
-          <p>
-            {receiptData.items.length} items • {people.length} people
-          </p>
-        </div>
+        <hr className="rule" />
 
         <div className="items-section">
-          <h3>Items</h3>
-
           {/* Regular Items */}
           {receiptData.items.map((item, index) => {
             const itemAssignment = assignments[index]
@@ -207,29 +211,34 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
             )}
         </div>
 
-        <div className="costs-section">
-          <h3>Cost Breakdown</h3>
-          <div className="costs-list">
-            {calculatePersonCosts.map((personCost) => (
-              <div key={personCost.personId} className="cost-item">
-                <span className="person-name">{personCost.name}</span>
-                <span className="cost-amount">
-                  {currencySymbol}
-                  {personCost.amount.toFixed(2)}
-                </span>
-              </div>
-            ))}
+        <hr className="rule--double" />
 
-            {unclaimedAmount > 0.01 && (
-              <div className="cost-item unclaimed">
-                <span className="person-name">Unclaimed</span>
-                <span className="cost-amount">
-                  {currencySymbol}
-                  {unclaimedAmount.toFixed(2)}
-                </span>
-              </div>
-            )}
-          </div>
+        <p className="eyebrow">
+          <span>Cost breakdown</span>
+        </p>
+
+        <div className="costs-list">
+          {calculatePersonCosts.map((personCost) => (
+            <div key={personCost.personId} className="ledger-row cost-row">
+              <span className="ledger-row__label">{personCost.name}</span>
+              <span className="ledger-row__leader" aria-hidden="true" />
+              <span className="ledger-row__value">
+                {currencySymbol}
+                {personCost.amount.toFixed(2)}
+              </span>
+            </div>
+          ))}
+
+          {unclaimedAmount > 0.01 && (
+            <div className="ledger-row cost-row cost-row--unclaimed">
+              <span className="ledger-row__label">Unclaimed</span>
+              <span className="ledger-row__leader" aria-hidden="true" />
+              <span className="ledger-row__value">
+                {currencySymbol}
+                {unclaimedAmount.toFixed(2)}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

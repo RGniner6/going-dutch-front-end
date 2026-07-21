@@ -1,256 +1,151 @@
 .item-assignment {
-  background: #f8f9fa;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 15px;
-  border: 1px solid #e9ecef;
+  padding: 0.85rem 0;
+  border-bottom: 1px dotted var(--paper-shade);
 }
 
-.additional-cost-card {
-  background: #fff3cd;
-  border: 1px solid #ffeaa7;
+.item-assignment:first-child {
+  padding-top: 0;
 }
 
-.item-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
-.item-info h4 {
-  margin: 0 0 5px 0;
-  color: #333;
-  font-size: 1.1rem;
-}
-
-.item-price {
-  margin: 0;
-  color: #28a745;
-  font-weight: bold;
+.item-row {
+  margin-bottom: 0.6rem;
   font-size: 1rem;
-}
-
-.cost-type {
-  color: #856404;
-  font-weight: normal;
-  font-size: 0.9rem;
-}
-
-/* --- Desktop (default): chip-based picker --- */
-
-.add-button {
-  background: #667eea;
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  font-size: 1.2rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-}
-
-.add-button:hover {
-  background: #5a6fd8;
-  transform: scale(1.05);
-}
-
-.plus-icon {
-  font-weight: bold;
-}
-
-.assigned-count {
-  font-weight: bold;
-  font-size: 1rem;
-}
-
-.assigned-people {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 15px;
-}
-
-.assigned-person {
-  background: #667eea;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-}
-
-.remove-person {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.1rem;
-  cursor: pointer;
-  padding: 0;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  transition: background 0.3s ease;
-}
-
-.remove-person:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.people-selection {
-  background: white;
-  border-radius: 10px;
-  padding: 15px;
-  border: 1px solid #ddd;
-  margin-top: 10px;
-}
-
-.people-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 15px;
-}
-
-.person-option {
-  background: #f8f9fa;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-align: left;
-}
-
-.person-option:hover {
-  background: #667eea;
-  color: white;
-  border-color: #667eea;
-}
-
-.no-people {
-  text-align: center;
-  color: #666;
-  font-style: italic;
-  margin: 20px 0;
-}
-
-.close-selection {
-  width: 100%;
-  background: #28a745;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-.close-selection:hover {
-  background: #218838;
-}
-
-/* Mobile-only badge + native select — hidden on desktop by default */
-.assigned-count-badge {
-  display: none;
-  background: #667eea;
-  color: white;
-  border-radius: 50%;
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-  font-weight: bold;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-}
-
-.people-select-wrapper {
-  display: none;
 }
 
 .select-label {
   display: block;
-  font-size: 0.85rem;
-  color: #555;
-  margin-bottom: 6px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.35rem;
 }
 
-/* Native <select multiple> — kept native (no `appearance` override) so
-   the mobile OS picker behavior is preserved; only the box chrome is themed. */
-.people-multiselect {
-  width: 100%;
-  font-family: inherit;
-  font-size: 1rem;
-  color: #333;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  padding: 4px;
+/* react-select, unstyled - themed entirely through these classes */
+
+.rs__control {
+  min-height: 2.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  padding: 0.35rem 0.5rem;
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.people-multiselect:hover {
-  border-color: #c3cbf7;
+.rs__control--is-focused {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
 }
 
-.people-multiselect:focus {
-  outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+.rs__value-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 1;
+  padding: 0;
 }
 
-.people-multiselect option {
-  padding: 8px 10px;
-  border-radius: 6px;
+.rs__placeholder {
+  color: var(--ink-faint);
+  font-style: italic;
+  font-size: 0.9rem;
 }
 
-/* Chromium honors a gradient background on selected <option>s (a plain
-   background-color is ignored there); Safari/macOS ignores this and shows
-   its own native highlight instead — expected, not a bug. */
-.people-multiselect option:checked {
-  background: linear-gradient(0deg, #667eea, #667eea);
-  color: white;
+.rs__input-container {
+  color: var(--ink);
+  margin: 0;
+  padding: 0;
 }
 
-/* --- Mobile: swap to the native select, hide the chip picker --- */
-@media (max-width: 480px) {
-  .item-assignment {
-    padding: 15px;
-  }
+.rs__multi-value {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px dashed var(--ink);
+  background: var(--paper-shade);
+  padding: 0.2rem 0.15rem 0.2rem 0.5rem;
+  font-size: 0.85rem;
+}
 
-  .item-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
+.rs__multi-value__label {
+  padding: 0;
+}
 
-  .add-button,
-  .assigned-people,
-  .people-selection {
-    display: none;
-  }
+.rs__multi-value__remove {
+  cursor: pointer;
+  color: var(--ink-faint);
+  padding: 0.1rem 0.4rem;
+}
 
-  .assigned-count-badge {
-    display: flex;
-    align-self: flex-end;
-  }
+.rs__multi-value__remove:hover {
+  color: var(--flag);
+  background: transparent;
+}
 
-  .people-select-wrapper {
-    display: block;
-  }
+.rs__indicators {
+  color: var(--ink-faint);
+  padding-right: 0.25rem;
+}
+
+.rs__dropdown-indicator {
+  padding: 0.25rem;
+}
+
+.rs__menu {
+  position: relative;
+  margin-top: 0.35rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0.6rem 1.2rem rgba(0, 0, 0, 0.2);
+  z-index: 5;
+}
+
+.rs__menu-list {
+  max-height: 15rem;
+  overflow-y: auto;
+  padding: 0.25rem 0;
+}
+
+.rs__option {
+  padding: 0.6rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.rs__option--is-focused {
+  background: var(--paper-shade);
+}
+
+.rs__option--is-selected {
+  background: transparent;
+  font-weight: 600;
+}
+
+.rs-option-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.rs-option-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1.5px solid var(--ink);
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.rs__no-options-message {
+  padding: 0.6rem 0.75rem;
+  color: var(--ink-faint);
+  font-style: italic;
+  font-size: 0.9rem;
 }
