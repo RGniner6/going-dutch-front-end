@@ -70,6 +70,11 @@ const ItemAssignment: React.FC<ItemAssignmentProps> = ({
         isMulti
         isClearable={false}
         closeMenuOnSelect={false}
+        // react-select defaults this to true on touch devices (so the
+        // virtual keyboard dismisses after selecting), but that blur also
+        // closes the menu - overriding it is what makes closeMenuOnSelect
+        // actually hold on a phone.
+        blurInputOnSelect={false}
         hideSelectedOptions={false}
         placeholder="Add people…"
         noOptionsMessage={() => 'No one to add'}
