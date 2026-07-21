@@ -37,19 +37,149 @@
   font-size: 0.9rem;
 }
 
+/* --- Desktop (default): chip-based picker --- */
+
+.add-button {
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.add-button:hover {
+  background: #5a6fd8;
+  transform: scale(1.05);
+}
+
+.plus-icon {
+  font-weight: bold;
+}
+
+.assigned-count {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.assigned-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.assigned-person {
+  background: #667eea;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.remove-person {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.3s ease;
+}
+
+.remove-person:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.people-selection {
+  background: white;
+  border-radius: 10px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  margin-top: 10px;
+}
+
+.people-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.person-option {
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+}
+
+.person-option:hover {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.no-people {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  margin: 20px 0;
+}
+
+.close-selection {
+  width: 100%;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.close-selection:hover {
+  background: #218838;
+}
+
+/* Mobile-only badge + native select — hidden on desktop by default */
 .assigned-count-badge {
+  display: none;
   background: #667eea;
   color: white;
   border-radius: 50%;
   width: 28px;
   height: 28px;
   min-width: 28px;
-  display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.85rem;
   font-weight: bold;
   box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.people-select-wrapper {
+  display: none;
 }
 
 .select-label {
@@ -59,14 +189,8 @@
   margin-bottom: 6px;
 }
 
-.select-hint {
-  font-weight: normal;
-  color: #999;
-  font-size: 0.75rem;
-}
-
 /* Native <select multiple> — kept native (no `appearance` override) so
-   mobile OS picker behavior is preserved; only the box chrome is themed. */
+   the mobile OS picker behavior is preserved; only the box chrome is themed. */
 .people-multiselect {
   width: 100%;
   font-family: inherit;
@@ -103,19 +227,30 @@
   color: white;
 }
 
-/* Mobile optimizations */
+/* --- Mobile: swap to the native select, hide the chip picker --- */
 @media (max-width: 480px) {
   .item-assignment {
     padding: 15px;
   }
-  
+
   .item-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
   }
 
+  .add-button,
+  .assigned-people,
+  .people-selection {
+    display: none;
+  }
+
   .assigned-count-badge {
+    display: flex;
     align-self: flex-end;
+  }
+
+  .people-select-wrapper {
+    display: block;
   }
 }
