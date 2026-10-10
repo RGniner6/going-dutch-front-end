@@ -13,6 +13,7 @@ interface AssignmentScreenProps {
   people: Person[]
   itemAssignments: ItemAssignments[]
   onItemAssignmentsUpdated: (assignments: ItemAssignments[]) => void
+  onReceiptDataUpdated: (receiptData: ReceiptAnalysisResult) => void
   onBack: () => void
 }
 
@@ -21,6 +22,7 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
   people,
   itemAssignments,
   onItemAssignmentsUpdated,
+  onReceiptDataUpdated,
   onBack,
 }) => {
   const [assignments, setAssignments] =
@@ -41,13 +43,13 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
 
       // Add additional costs that are marked as additionalCost: true
       if (receiptData.additionalCosts) {
-        receiptData.additionalCosts.forEach((_, index) => {
-          const additionalCost = receiptData.additionalCosts![index]
+        receiptData.additionalCosts.forEach((additionalCost, index) => {
           if (additionalCost.additionalCost) {
-            initialAssignments.push({
+            const assignmentIndex = receiptData.items.length + index
+            initialAssignments[assignmentIndex] = {
               itemId: `additional-cost-${index}`,
               assignedTo: people.map((p) => p.id), // Assign to all people by default
-            })
+            }
           }
         })
       }
@@ -122,6 +124,23 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
 
   const currencySymbol = receiptData.currencySymbol || "$"
 
+  const resolveAdditionalCost = (index: number, isAdditional: boolean) => {
+    const additionalCosts = (receiptData.additionalCosts || []).map(
+      (cost, costIndex) =>
+        costIndex === index ? { ...cost, additionalCost: isAdditional } : cost,
+    )
+    onReceiptDataUpdated({ ...receiptData, additionalCosts })
+
+    const assignmentIndex = receiptData.items.length + index
+    const updatedAssignments = [...assignments]
+    updatedAssignments[assignmentIndex] = {
+      itemId: `additional-cost-${index}`,
+      assignedTo: isAdditional ? people.map((person) => person.id) : [],
+    }
+    setAssignments(updatedAssignments)
+    onItemAssignmentsUpdated(updatedAssignments)
+  }
+
   return (
     <div className="screen">
       <div className="receipt">
@@ -178,6 +197,52 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
           {receiptData.additionalCosts &&
             receiptData.additionalCosts.map(
               (additionalCost, additionalCostIndex) => {
+                if (additionalCost.additionalCost === null) {
+                  return (
+                    <div
+                      key={`additional-cost-review-${additionalCostIndex}`}
+                      className="additional-cost-card additional-cost-review"
+                    >
+                      <div className="ledger-row item-row">
+                        <span className="ledger-row__label">
+                          {additionalCost.name} · Review
+                        </span>
+                        <span className="ledger-row__leader" aria-hidden="true" />
+                        <span className="ledger-row__value">
+                          {currencySymbol}
+                          {additionalCost.amount.toFixed(2)}
+                        </span>
+                      </div>
+                      <p>
+                        We couldn’t tell from the receipt math whether this fee
+                        is already included in item prices.
+                      </p>
+                      <div
+                        className="additional-cost-review__actions"
+                        role="group"
+                        aria-label={`How should ${additionalCost.name} be treated?`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            resolveAdditionalCost(additionalCostIndex, false)
+                          }
+                        >
+                          Already included
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            resolveAdditionalCost(additionalCostIndex, true)
+                          }
+                        >
+                          Add to split
+                        </button>
+                      </div>
+                    </div>
+                  )
+                }
+
                 if (!additionalCost.additionalCost) return null
 
                 const assignmentIndex =

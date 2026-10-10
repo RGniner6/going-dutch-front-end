@@ -8,7 +8,7 @@ export interface ReceiptItem {
 export interface AdditionalCost {
   name: string
   amount: number
-  additionalCost: boolean // Whether this cost is already included in the subtotal
+  additionalCost: boolean | null // True if charged separately, false if included, null if it needs review
 }
 
 export interface ReceiptAnalysisResult {

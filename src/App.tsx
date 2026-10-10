@@ -62,6 +62,16 @@ function App() {
     [],
   )
 
+  const handleReceiptDataUpdated = useCallback(
+    (receiptData: ReceiptAnalysisResult) => {
+      setState((prev) => ({
+        ...prev,
+        receiptData,
+      }))
+    },
+    [],
+  )
+
   const handleBackToUpload = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -118,6 +128,7 @@ function App() {
           people={state.people}
           itemAssignments={state.itemAssignments}
           onItemAssignmentsUpdated={handleItemAssignmentsUpdated}
+          onReceiptDataUpdated={handleReceiptDataUpdated}
           onBack={handleBackToUpload}
         />
       )}
