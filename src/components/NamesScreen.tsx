@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Person, ReceiptAnalysisResult } from '../types/receipt';
 import './NamesScreen.css';
+import { receiptTotal } from '../utils/receiptTotal';
 
 interface NamesScreenProps {
   onNamesSubmitted: (people: Person[]) => void;
@@ -50,7 +51,7 @@ const NamesScreen: React.FC<NamesScreenProps> = ({
     }
   };
 
-  const totalAmount = receiptData?.totalPrice || 0;
+  const totalAmount = receiptData ? receiptTotal(receiptData) : 0;
   const currencySymbol = receiptData?.currencySymbol || '$';
 
   return (

@@ -6,6 +6,7 @@ import {
   PersonCost,
 } from "../types/receipt"
 import ItemAssignment from "./ItemAssignment"
+import { receiptTotal } from "../utils/receiptTotal"
 import "./AssignmentScreen.css"
 
 interface AssignmentScreenProps {
@@ -27,6 +28,13 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
 }) => {
   const [assignments, setAssignments] =
     useState<ItemAssignments[]>(itemAssignments)
+  const [copyStatus, setCopyStatus] = useState("")
+
+  useEffect(() => {
+    if (!copyStatus) return
+    const timeout = window.setTimeout(() => setCopyStatus(""), 3000)
+    return () => window.clearTimeout(timeout)
+  }, [copyStatus])
 
   useEffect(() => {
     // Initialize assignments if empty
@@ -76,7 +84,7 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
     receiptData.items.forEach((item, itemIndex) => {
       const itemAssignment = assignments[itemIndex]
       if (itemAssignment && itemAssignment.assignedTo.length > 0) {
-        const costPerPerson = item.price / itemAssignment.assignedTo.length
+        const costPerPerson = item.price * item.quantity / itemAssignment.assignedTo.length
         itemAssignment.assignedTo.forEach((personId) => {
           const personCost = personCosts.find((pc) => pc.personId === personId)
           if (personCost) {
@@ -114,15 +122,33 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
     return personCosts
   }, [people, receiptData.items, receiptData.additionalCosts, assignments])
 
+  const total = receiptTotal(receiptData)
+
   const unclaimedAmount = useMemo(() => {
     const totalAssigned = calculatePersonCosts.reduce(
       (sum, pc) => sum + pc.amount,
       0,
     )
-    return receiptData.totalPrice - totalAssigned
-  }, [calculatePersonCosts, receiptData.totalPrice])
+    return total - totalAssigned
+  }, [calculatePersonCosts, total])
 
   const currencySymbol = receiptData.currencySymbol || "$"
+
+  const copyBreakdown = async () => {
+    const lines = [
+      ...calculatePersonCosts.map((person) => `${person.name}: ${currencySymbol}${person.amount.toFixed(2)}`),
+      ...(unclaimedAmount > 0.01 ? [`Unclaimed: ${currencySymbol}${unclaimedAmount.toFixed(2)}`] : []),
+      `Total: ${currencySymbol}${total.toFixed(2)}`,
+      ...((receiptData.additionalCosts || []).some((cost) => cost.additionalCost === null)
+        ? ["Some fees still need review."] : []),
+    ]
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"))
+      setCopyStatus("Copied!")
+    } catch {
+      setCopyStatus("Couldn’t copy. Please try again.")
+    }
+  }
 
   const resolveAdditionalCost = (index: number, isAdditional: boolean) => {
     const additionalCosts = (receiptData.additionalCosts || []).map(
@@ -161,7 +187,7 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
           <span className="ledger-row__leader" aria-hidden="true" />
           <span className="ledger-row__value">
             {currencySymbol}
-            {receiptData.totalPrice.toFixed(2)}
+            {total.toFixed(2)}
           </span>
         </div>
 
@@ -177,6 +203,11 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
                 key={index}
                 itemName={`${item.name}${item.quantity > 1 ? ` (×${item.quantity})` : ""}`}
                 itemPrice={item.price}
+                unitLabel={item.quantity > 1}
+                onPriceChange={(price) => {
+                  const items = receiptData.items.map((entry, i) => i === index ? { ...entry, price } : entry)
+                  onReceiptDataUpdated({ ...receiptData, items })
+                }}
                 currencySymbol={currencySymbol}
                 people={people}
                 assignedTo={itemAssignment?.assignedTo || []}
@@ -280,6 +311,14 @@ const AssignmentScreen: React.FC<AssignmentScreenProps> = ({
 
         <p className="eyebrow">
           <span>Cost breakdown</span>
+          <span className="copy-feedback"><span className="copy-status" role="status">{copyStatus}</span>
+          <button type="button" className="copy-breakdown" onClick={copyBreakdown} aria-label="Copy cost breakdown" title="Copy cost breakdown">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <rect x="8" y="8" width="12" height="12" rx="1" />
+              <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+            </svg>
+          </button>
+          </span>
         </p>
 
         <div className="costs-list">

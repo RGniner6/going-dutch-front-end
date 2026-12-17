@@ -10,6 +10,8 @@ interface ItemAssignmentProps {
   people: Person[]
   assignedTo: string[]
   onAssignmentChange: (assignedTo: string[]) => void
+  onPriceChange?: (price: number) => void
+  unitLabel?: boolean
 }
 
 interface PersonOption {
@@ -35,6 +37,8 @@ const ItemAssignment: React.FC<ItemAssignmentProps> = ({
   people,
   assignedTo,
   onAssignmentChange,
+  onPriceChange,
+  unitLabel,
 }) => {
   const selectId = useId()
 
@@ -56,7 +60,16 @@ const ItemAssignment: React.FC<ItemAssignmentProps> = ({
         <span className="ledger-row__leader" aria-hidden="true" />
         <span className="ledger-row__value">
           {currencySymbol}
-          {itemPrice.toFixed(2)}
+          {onPriceChange ? (
+            <input className="item-price-input" aria-label={`Price for ${itemName}`} type="number" min="0" step="0.01"
+              defaultValue={itemPrice.toFixed(2)}
+              onBlur={(event) => {
+                const value = event.currentTarget.valueAsNumber
+                if (Number.isFinite(value) && value >= 0) onPriceChange(value)
+                else event.currentTarget.value = itemPrice.toFixed(2)
+              }} />
+          ) : itemPrice.toFixed(2)}
+          {unitLabel && <small> each</small>}
         </span>
       </div>
 

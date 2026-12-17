@@ -12,6 +12,33 @@
   font-size: 1rem;
 }
 
+.item-price-input {
+  field-sizing: content;
+  min-width: 4ch;
+  max-width: 10ch;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted var(--ink-faint);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.item-price-input::-webkit-inner-spin-button,
+.item-price-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.item-price-input:focus-visible {
+  outline: 1px dashed var(--ink);
+  outline-offset: 3px;
+}
+
 .select-label {
   display: block;
   font-size: 0.7rem;

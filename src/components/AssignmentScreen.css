@@ -72,6 +72,21 @@
   margin-bottom: 0.5rem;
 }
 
+.copy-breakdown {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.copy-breakdown:hover { color: var(--ink); }
+.copy-breakdown:focus-visible { outline: 2px dashed var(--ink); outline-offset: 2px; }
+.copy-feedback { display: inline-flex; align-items: center; gap: 0.4rem; }
+.copy-status { color: var(--ink-faint); font-size: 0.75rem; }
+
 .cost-row {
   font-size: 1rem;
 }
