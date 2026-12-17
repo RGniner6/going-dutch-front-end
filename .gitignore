@@ -111,6 +111,7 @@ public
 
 # React build output
 build/
+cdk.out/
 
 # IDE and editor files
 .vscode/
